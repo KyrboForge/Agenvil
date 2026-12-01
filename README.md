@@ -307,3 +307,14 @@ available, so [`docs/compatibility.md`](docs/compatibility.md) lists every rule 
 status (none `verified`), the known differences awaiting approval and the proposed follow-ups.
 A green run means the implemented rules behave as the fixtures say; 19 of 30 rules are still
 deferred. Default `check` notes that they were not run; explicitly selecting one exits `4`.
+
+## Releasing
+
+1. Merge the intended version in `Cargo.toml` and `Cargo.lock` into `main` and wait for CI.
+2. Tag that commit with the manifest version, for example `v0.1.0`, and push the tag.
+3. Check the Release workflow and the published assets. GitHub Releases include native binaries
+   for Linux, macOS and Windows on x86-64 and ARM64, along with `SHA256SUMS`.
+
+Run the Release workflow manually to build and smoke-test the archives before tagging.
+Changes to the release workflow also exercise the build matrix in pull requests.
+A matching prerelease tag such as `v0.1.0-alpha.1` creates a GitHub prerelease.
