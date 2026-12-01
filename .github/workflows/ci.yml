@@ -21,7 +21,7 @@ env:
 
 jobs:
   platform-matrix:
-    uses: KyrboForge/actions/.github/workflows/rust-platform-matrix.yml@62f190ffabeb66974055bb10d6f60a9b087dc1b2
+    uses: KyrboForge/actions/.github/workflows/rust-platform-matrix.yml@c2d55d37fb9dc5c6fbe941cf729b3511d0388ceb # main
 
   test:
     needs: platform-matrix
@@ -36,7 +36,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: KyrboForge/actions/setup-rust@62f190ffabeb66974055bb10d6f60a9b087dc1b2
+      - uses: KyrboForge/actions/setup-rust@c2d55d37fb9dc5c6fbe941cf729b3511d0388ceb # main
         with:
           components: clippy,rustfmt
           cache-key: test-${{ matrix.os }}
@@ -76,7 +76,7 @@ jobs:
           v=$(sed -n 's/^rust-version = "\([0-9][0-9.]*\)"$/\1/p' Cargo.toml)
           test -n "$v"
           echo "version=$v" >> "$GITHUB_OUTPUT"
-      - uses: KyrboForge/actions/setup-rust@62f190ffabeb66974055bb10d6f60a9b087dc1b2
+      - uses: KyrboForge/actions/setup-rust@c2d55d37fb9dc5c6fbe941cf729b3511d0388ceb # main
         with:
           toolchain: ${{ steps.msrv.outputs.version }}
           cache-key: msrv
