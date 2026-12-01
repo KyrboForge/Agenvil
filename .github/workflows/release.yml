@@ -124,3 +124,14 @@ jobs:
             if [[ "$TAG" == *-* ]]; then options+=(--prerelease); fi
             gh release create "$TAG" "${archives[@]}" SHA256SUMS --verify-tag --generate-notes "${options[@]}"
           fi
+
+  update-homebrew-tap:
+    name: Open Homebrew formula PR
+    needs: publish
+    if: github.event_name == 'push' && github.ref_type == 'tag' && !contains(github.ref_name, '-') && !contains(github.ref_name, '+')
+    uses: KyrboForge/actions/.github/workflows/update-homebrew-tap.yml@a9a8d6bd74ceb195807a6b742e709cb994e63f2f
+    with:
+      package: agenvil
+      tag: ${{ github.ref_name }}
+    secrets:
+      release-app-private-key: ${{ secrets.RELEASE_APP_PRIVATE_KEY }}
