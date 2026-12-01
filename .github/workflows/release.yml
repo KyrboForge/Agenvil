@@ -129,9 +129,10 @@ jobs:
     name: Open Homebrew formula PR
     needs: publish
     if: github.event_name == 'push' && github.ref_type == 'tag' && !contains(github.ref_name, '-') && !contains(github.ref_name, '+')
-    uses: KyrboForge/actions/.github/workflows/update-homebrew-tap.yml@a9a8d6bd74ceb195807a6b742e709cb994e63f2f
+    uses: KyrboForge/actions/.github/workflows/update-homebrew-tap.yml@183999a9cf202765f756cbaaf9023902566e59c6
     with:
       package: agenvil
+      description: Validate and build AI agent, skill and rule source trees
       tag: ${{ github.ref_name }}
     secrets:
       release-app-private-key: ${{ secrets.RELEASE_APP_PRIVATE_KEY }}
