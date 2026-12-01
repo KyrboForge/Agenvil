@@ -1,6 +1,9 @@
 name: Release
 
 on:
+  pull_request:
+    branches: [main]
+    paths: ['.github/workflows/release.yml']
   push:
     tags: ['v*']
   workflow_dispatch:
@@ -25,10 +28,12 @@ jobs:
         with:
           toolchain: stable
       - name: Verify tag and manifest
+        shell: bash
         if: github.ref_type == 'tag'
         env:
           TAG: ${{ github.ref_name }}
         run: |
+          set -euo pipefail
           git merge-base --is-ancestor HEAD origin/main
           version=$(cargo metadata --locked --no-deps --format-version 1 |
             jq -er '.packages[] | select(.name == "agenvil") | .version')
