@@ -102,3 +102,15 @@ jobs:
           cache-key: msrv
       - run: cargo build --locked
       - run: cargo test --locked --all-targets
+
+  ci-gate:
+    name: CI Gate
+    if: ${{ always() }}
+    needs: [workflows, platform-matrix, test, audit, msrv]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions: {}
+    steps:
+      - uses: KyrboForge/actions/ci-gate@38a37ec209ecbf87fe1b337ea6d85580b0376b27 # main
+        with:
+          results: ${{ toJSON(needs) }}
