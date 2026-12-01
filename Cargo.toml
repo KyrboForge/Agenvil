@@ -12,7 +12,7 @@ regex = "1.13.1"
 serde = { version = "1.0.229", features = ["derive"] }
 serde-saphyr = { version = "2.1.1", default-features = false, features = ["deserialize"] }
 serde_json = { version = "1.0.154", features = ["preserve_order", "raw_value"] }
-sha2 = "0.11.1"
+sha2 = "0.11.3"
 thiserror = "2.0.21"
 toml = "1.2.1"
 
