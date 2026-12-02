@@ -24,69 +24,47 @@ jobs:
         with:
           fetch-depth: 0
           persist-credentials: false
-      - uses: dtolnay/rust-toolchain@df2a88e9fe4098bad09cb42c3dec7187f15861fc # master
+      - uses: KyrboForge/actions/setup-rust@abdae9ce498bd77b13c19b090d332f5ceb8529ae # main
         with:
-          toolchain: stable
-      - name: Verify tag and manifest
-        shell: bash
-        if: github.ref_type == 'tag'
-        env:
-          TAG: ${{ github.ref_name }}
-        run: |
-          set -euo pipefail
-          git merge-base --is-ancestor HEAD origin/main
-          version=$(cargo metadata --locked --no-deps --format-version 1 |
-            jq -er '.packages[] | select(.name == "agenvil") | .version')
-          test "$TAG" = "v$version"
+          cache: 'false'
+      - if: github.ref_type == 'tag'
+        uses: KyrboForge/actions/validate-rust-release@abdae9ce498bd77b13c19b090d332f5ceb8529ae # main
+        with:
+          package: agenvil
       - uses: taiki-e/install-action@43dc658ea8a4fa76c68a84c0acd17c34169b6e2a # v2.90.12
         with:
           tool: cargo-audit@0.22.2
       - run: cargo audit --deny warnings
 
+  release-matrix:
+    uses: KyrboForge/actions/.github/workflows/rust-release-matrix.yml@abdae9ce498bd77b13c19b090d332f5ceb8529ae # main
+
   build:
-    needs: verify
+    needs: [verify, release-matrix]
     runs-on: ${{ fromJSON(vars.RELEASE_RUNNERS || '{}')[matrix.target] || matrix.runner }}
     timeout-minutes: 30
     strategy:
       fail-fast: false
-      matrix:
-        include:
-          - {runner: ubuntu-24.04, target: x86_64-unknown-linux-gnu}
-          - {runner: ubuntu-24.04-arm, target: aarch64-unknown-linux-gnu}
-          - {runner: macos-15-intel, target: x86_64-apple-darwin}
-          - {runner: macos-15, target: aarch64-apple-darwin}
-          - {runner: windows-2025, target: x86_64-pc-windows-msvc}
-          - {runner: windows-11-arm, target: aarch64-pc-windows-msvc}
-    env:
-      TARGET: ${{ matrix.target }}
+      matrix: ${{ fromJSON(needs.release-matrix.outputs.matrix) }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: dtolnay/rust-toolchain@df2a88e9fe4098bad09cb42c3dec7187f15861fc # master
+      - uses: KyrboForge/actions/setup-rust@abdae9ce498bd77b13c19b090d332f5ceb8529ae # main
         with:
-          toolchain: stable
-          targets: ${{ matrix.target }}
-      - run: cargo test --locked --all-targets
-      - run: cargo build --release --locked --target ${{ matrix.target }} --bin agenvil
-      - name: Smoke test and archive on Unix
-        if: runner.os != 'Windows'
-        shell: bash
-        run: |
-          set -euo pipefail
-          binary_dir="target/$TARGET/release"
-          "$binary_dir/agenvil" --help
-          mkdir -p dist
-          tar -czf "dist/agenvil-$TARGET.tar.gz" -C "$binary_dir" agenvil
-      - name: Smoke test and archive on Windows
-        if: runner.os == 'Windows'
-        shell: pwsh
-        run: |
-          $binary = "target/$env:TARGET/release/agenvil.exe"
-          & $binary --help
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          New-Item -ItemType Directory -Force dist | Out-Null
-          Compress-Archive -Path $binary -DestinationPath "dist/agenvil-$env:TARGET.zip"
+          cache: 'false'
+      - uses: KyrboForge/actions/build-rust-binary@abdae9ce498bd77b13c19b090d332f5ceb8529ae # main
+        with:
+          binary: agenvil
+          target: ${{ matrix.target }}
+          test: 'true'
+      - uses: KyrboForge/actions/package-rust-binary@abdae9ce498bd77b13c19b090d332f5ceb8529ae # main
+        with:
+          binary: agenvil
+          target: ${{ matrix.target }}
+          asset: agenvil-${{ matrix.target }}
+          smoke-version: 'false'
+          checksum: 'false'
       - uses: actions/upload-artifact@v7
         with:
           name: agenvil-${{ matrix.target }}
@@ -128,11 +106,10 @@ jobs:
   update-homebrew-tap:
     name: Open Homebrew formula PR
     needs: publish
-    if: github.event_name == 'push' && github.ref_type == 'tag' && !contains(github.ref_name, '-') && !contains(github.ref_name, '+')
-    uses: KyrboForge/actions/.github/workflows/update-homebrew-tap.yml@7c57c6e4affc04487918b62f55bb4dd57095716d
+    if: github.event_name == 'push' && github.ref_type == 'tag' && !contains(github.ref_name, '+')
+    uses: KyrboForge/actions/.github/workflows/update-homebrew-tap.yml@abdae9ce498bd77b13c19b090d332f5ceb8529ae # main
     with:
-      package: agenvil
       description: Validate and build AI agent, skill and rule source trees
-      tag: ${{ github.ref_name }}
+      allow-prerelease: true
     secrets:
       release-app-private-key: ${{ secrets.RELEASE_APP_PRIVATE_KEY }}
