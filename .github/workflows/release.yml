@@ -17,7 +17,7 @@ concurrency:
 
 jobs:
   verify:
-    runs-on: ubuntu-latest
+    runs-on: ${{ vars.RELEASE_LINUX_RUNNER || 'ubuntu-latest' }}
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -45,7 +45,7 @@ jobs:
 
   build:
     needs: verify
-    runs-on: ${{ matrix.runner }}
+    runs-on: ${{ fromJSON(vars.RELEASE_RUNNERS || '{}')[matrix.target] || matrix.runner }}
     timeout-minutes: 30
     strategy:
       fail-fast: false
@@ -96,7 +96,7 @@ jobs:
   publish:
     needs: build
     if: github.event_name == 'push' && github.ref_type == 'tag'
-    runs-on: ubuntu-latest
+    runs-on: ${{ vars.RELEASE_LINUX_RUNNER || 'ubuntu-latest' }}
     timeout-minutes: 10
     permissions:
       contents: write
@@ -124,3 +124,15 @@ jobs:
             if [[ "$TAG" == *-* ]]; then options+=(--prerelease); fi
             gh release create "$TAG" "${archives[@]}" SHA256SUMS --verify-tag --generate-notes "${options[@]}"
           fi
+
+  update-homebrew-tap:
+    name: Open Homebrew formula PR
+    needs: publish
+    if: github.event_name == 'push' && github.ref_type == 'tag' && !contains(github.ref_name, '-') && !contains(github.ref_name, '+')
+    uses: KyrboForge/actions/.github/workflows/update-homebrew-tap.yml@7c57c6e4affc04487918b62f55bb4dd57095716d
+    with:
+      package: agenvil
+      description: Validate and build AI agent, skill and rule source trees
+      tag: ${{ github.ref_name }}
+    secrets:
+      release-app-private-key: ${{ secrets.RELEASE_APP_PRIVATE_KEY }}

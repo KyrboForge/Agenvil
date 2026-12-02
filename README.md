@@ -318,3 +318,7 @@ deferred. Default `check` notes that they were not run; explicitly selecting one
 Run the Release workflow manually to build and smoke-test the archives before tagging.
 Changes to the release workflow also exercise the build matrix in pull requests.
 A matching prerelease tag such as `v0.1.0-alpha.1` creates a GitHub prerelease.
+
+After a stable release, the release workflow opens a formula PR in
+[`KyrboForge/homebrew-tap`](https://github.com/KyrboForge/homebrew-tap). Once that PR is merged,
+macOS users can install the published binary with `brew install kyrboforge/tap/agenvil`.
