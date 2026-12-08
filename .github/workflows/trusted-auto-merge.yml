@@ -1,0 +1,23 @@
+name: Trusted auto-merge
+
+on:
+  pull_request_target:
+    types: [labeled]
+  workflow_run:
+    workflows: ["CI"]
+    types: [completed]
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  merge:
+    uses: KyrboForge/actions/.github/workflows/auto-merge.yml@786d47ec6c26ba89f3bda769a5f9c647c60e0599 # main
+    with:
+      client-id: ${{ vars.AUTO_MERGE_APP_CLIENT_ID }}
+      bot-login: ${{ vars.AUTO_MERGE_APP_BOT }}
+      allowed-actors: ${{ vars.AUTO_MERGE_ACTORS || '["Obryko"]' }}
+    secrets:
+      app-private-key: ${{ secrets.AUTO_MERGE_APP_PRIVATE_KEY }}
