@@ -107,7 +107,7 @@ jobs:
     name: Open Homebrew formula PR
     needs: publish
     if: github.event_name == 'push' && github.ref_type == 'tag' && !contains(github.ref_name, '+')
-    uses: KyrboForge/actions/.github/workflows/update-homebrew-tap.yml@abdae9ce498bd77b13c19b090d332f5ceb8529ae # main
+    uses: KyrboForge/actions/.github/workflows/update-homebrew-tap.yml@752384fc116dbb49353e699f4c5ab4774dec791d # main
     with:
       description: Validate and build AI agent, skill and rule source trees
       allow-prerelease: true
