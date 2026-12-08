@@ -41,7 +41,7 @@ jobs:
           "$RUNNER_TEMP/actionlint" -color
 
   platform-matrix:
-    uses: KyrboForge/actions/.github/workflows/rust-platform-matrix.yml@abdae9ce498bd77b13c19b090d332f5ceb8529ae # main
+    uses: KyrboForge/actions/.github/workflows/rust-platform-matrix.yml@b41c55937d1dbd705059c5cce1e0cbb3143ccd7a # main
 
   test:
     needs: platform-matrix
@@ -56,7 +56,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: KyrboForge/actions/setup-rust@abdae9ce498bd77b13c19b090d332f5ceb8529ae # main
+      - uses: KyrboForge/actions/setup-rust@b41c55937d1dbd705059c5cce1e0cbb3143ccd7a # main
         with:
           components: clippy,rustfmt
           cache-key: test-${{ matrix.os }}
@@ -96,7 +96,7 @@ jobs:
           v=$(sed -n 's/^rust-version = "\([0-9][0-9.]*\)"$/\1/p' Cargo.toml)
           test -n "$v"
           echo "version=$v" >> "$GITHUB_OUTPUT"
-      - uses: KyrboForge/actions/setup-rust@abdae9ce498bd77b13c19b090d332f5ceb8529ae # main
+      - uses: KyrboForge/actions/setup-rust@b41c55937d1dbd705059c5cce1e0cbb3143ccd7a # main
         with:
           toolchain: ${{ steps.msrv.outputs.version }}
           cache-key: msrv
@@ -111,6 +111,6 @@ jobs:
     timeout-minutes: 5
     permissions: {}
     steps:
-      - uses: KyrboForge/actions/ci-gate@abdae9ce498bd77b13c19b090d332f5ceb8529ae # main
+      - uses: KyrboForge/actions/ci-gate@b41c55937d1dbd705059c5cce1e0cbb3143ccd7a # main
         with:
           results: ${{ toJSON(needs) }}
