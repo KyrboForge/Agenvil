@@ -24,11 +24,11 @@ jobs:
         with:
           fetch-depth: 0
           persist-credentials: false
-      - uses: KyrboForge/actions/setup-rust@abdae9ce498bd77b13c19b090d332f5ceb8529ae # main
+      - uses: KyrboForge/actions/setup-rust@b41c55937d1dbd705059c5cce1e0cbb3143ccd7a # main
         with:
           cache: 'false'
       - if: github.ref_type == 'tag'
-        uses: KyrboForge/actions/validate-rust-release@abdae9ce498bd77b13c19b090d332f5ceb8529ae # main
+        uses: KyrboForge/actions/validate-rust-release@b41c55937d1dbd705059c5cce1e0cbb3143ccd7a # main
         with:
           package: agenvil
       - uses: taiki-e/install-action@9f78f439ff4ba5688fff80825994fe9316579347 # v2.90.17
@@ -37,7 +37,7 @@ jobs:
       - run: cargo audit --deny warnings
 
   release-matrix:
-    uses: KyrboForge/actions/.github/workflows/rust-release-matrix.yml@abdae9ce498bd77b13c19b090d332f5ceb8529ae # main
+    uses: KyrboForge/actions/.github/workflows/rust-release-matrix.yml@b41c55937d1dbd705059c5cce1e0cbb3143ccd7a # main
 
   build:
     needs: [verify, release-matrix]
@@ -50,15 +50,15 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: KyrboForge/actions/setup-rust@abdae9ce498bd77b13c19b090d332f5ceb8529ae # main
+      - uses: KyrboForge/actions/setup-rust@b41c55937d1dbd705059c5cce1e0cbb3143ccd7a # main
         with:
           cache: 'false'
-      - uses: KyrboForge/actions/build-rust-binary@abdae9ce498bd77b13c19b090d332f5ceb8529ae # main
+      - uses: KyrboForge/actions/build-rust-binary@b41c55937d1dbd705059c5cce1e0cbb3143ccd7a # main
         with:
           binary: agenvil
           target: ${{ matrix.target }}
           test: 'true'
-      - uses: KyrboForge/actions/package-rust-binary@abdae9ce498bd77b13c19b090d332f5ceb8529ae # main
+      - uses: KyrboForge/actions/package-rust-binary@b41c55937d1dbd705059c5cce1e0cbb3143ccd7a # main
         with:
           binary: agenvil
           target: ${{ matrix.target }}
@@ -107,7 +107,7 @@ jobs:
     name: Open Homebrew formula PR
     needs: publish
     if: github.event_name == 'push' && github.ref_type == 'tag' && !contains(github.ref_name, '+')
-    uses: KyrboForge/actions/.github/workflows/update-homebrew-tap.yml@f8d7db968885ef63002657fa5ffe1dd60ffd3c5f # main
+    uses: KyrboForge/actions/.github/workflows/update-homebrew-tap.yml@b41c55937d1dbd705059c5cce1e0cbb3143ccd7a # main
     with:
       description: Validate and build AI agent, skill and rule source trees
       allow-prerelease: true
