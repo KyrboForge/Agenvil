@@ -1,20 +1,7 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
   "extends": [
-    "config:recommended"
+    "github>KyrboForge/actions:renovate-preset"
   ],
-  "packageRules": [
-    {
-      "description": "Keep KyrboForge shared action and workflow pins up to date together",
-      "matchManagers": [
-        "github-actions"
-      ],
-      "matchPackageNames": [
-        "KyrboForge/actions",
-        "KyrboForge/actions/**"
-      ],
-      "pinDigests": true,
-      "groupName": "KyrboForge shared actions"
-    }
-  ]
+  "rebaseWhen": "behind-base-branch"
 }
