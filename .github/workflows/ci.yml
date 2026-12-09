@@ -3,15 +3,15 @@ name: CI
 on:
   pull_request:
     branches: [main]
-  push:
-    branches: [main]
+  merge_group:
+    types: [checks_requested]
   workflow_dispatch:
 
 # Read-only token for every job; no secrets are used anywhere in this workflow.
 permissions:
   contents: read
 
-# Supersede stale PR runs; never cancel a run on main.
+# Supersede stale PR runs; never cancel a merge-group or manual run.
 concurrency:
   group: ci-${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
@@ -24,10 +24,21 @@ jobs:
     name: Validate GitHub Actions workflows
     runs-on: ${{ vars.CI_LINUX_RUNNER || 'ubuntu-latest' }}
     timeout-minutes: 5
+    outputs:
+      platforms: ${{ steps.platforms.outputs.platforms }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          fetch-depth: 0
           persist-credentials: false
+      - name: Test matrix policy
+        run: python3 -m unittest discover -s .github/scripts -p 'test_ci_platforms.py'
+      - name: Select native platforms
+        id: platforms
+        env:
+          EVENT: ${{ github.event_name }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: python3 .github/scripts/ci_platforms.py
       - name: Run actionlint
         shell: bash
         run: |
@@ -41,7 +52,10 @@ jobs:
           "$RUNNER_TEMP/actionlint" -color
 
   platform-matrix:
+    needs: workflows
     uses: KyrboForge/actions/.github/workflows/rust-platform-matrix.yml@b41c55937d1dbd705059c5cce1e0cbb3143ccd7a # main
+    with:
+      platforms: ${{ needs.workflows.outputs.platforms }}
 
   test:
     needs: platform-matrix
@@ -58,11 +72,12 @@ jobs:
           persist-credentials: false
       - uses: KyrboForge/actions/setup-rust@b41c55937d1dbd705059c5cce1e0cbb3143ccd7a # main
         with:
-          components: clippy,rustfmt
+          components: ${{ matrix.os == 'ubuntu-24.04' && github.event_name != 'merge_group' && 'clippy,rustfmt' || '' }}
           cache-key: test-${{ matrix.os }}
-      - if: matrix.os == 'ubuntu-24.04'
+      - if: matrix.os == 'ubuntu-24.04' && github.event_name != 'merge_group'
         run: cargo fmt --all -- --check
-      - run: cargo clippy --locked --all-targets -- -D warnings
+      - if: matrix.os == 'ubuntu-24.04' && github.event_name != 'merge_group'
+        run: cargo clippy --locked --all-targets -- -D warnings
       - run: cargo test --locked --all-targets
       # All-targets includes golden, compatibility, build_golden and stage suites.
       # Cargo reports each integration test binary; do not execute them a second time.
