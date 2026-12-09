@@ -57,7 +57,7 @@ jobs:
           persist-credentials: false
       - uses: taiki-e/install-action@9f78f439ff4ba5688fff80825994fe9316579347 # v2.90.17
         with:
-          tool: cargo-audit@0.22.2
+          tool: cargo-audit@0.23.0
       # Reads the public RustSec advisory database; needs no token. Fails on any advisory.
       - run: cargo audit --deny warnings
 
