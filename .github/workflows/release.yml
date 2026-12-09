@@ -54,9 +54,8 @@ jobs:
         with:
           binary: agenvil
           target: ${{ matrix.target }}
-          # The Linux integration gate already tests the baseline; test other
-          # native targets before publishing because PR matrices may be reduced.
-          test: ${{ matrix.target != 'x86_64-unknown-linux-gnu' }}
+          # Release must not depend on a non-blocking main integration run.
+          test: 'true'
       - uses: KyrboForge/actions/package-rust-binary@b41c55937d1dbd705059c5cce1e0cbb3143ccd7a # main
         with:
           binary: agenvil

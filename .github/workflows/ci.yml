@@ -3,15 +3,13 @@ name: CI
 on:
   pull_request:
     branches: [main]
-  merge_group:
-    types: [checks_requested]
   workflow_dispatch:
 
 # Read-only token for every job; no secrets are used anywhere in this workflow.
 permissions:
   contents: read
 
-# Supersede stale PR runs; never cancel a merge-group or manual run.
+# Supersede stale PR runs; never cancel a manual run.
 concurrency:
   group: ci-${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
@@ -72,11 +70,11 @@ jobs:
           persist-credentials: false
       - uses: KyrboForge/actions/setup-rust@b41c55937d1dbd705059c5cce1e0cbb3143ccd7a # main
         with:
-          components: ${{ matrix.os == 'ubuntu-24.04' && github.event_name != 'merge_group' && 'clippy,rustfmt' || '' }}
+          components: ${{ matrix.os == 'ubuntu-24.04' && 'clippy,rustfmt' || '' }}
           cache-key: test-${{ matrix.os }}
-      - if: matrix.os == 'ubuntu-24.04' && github.event_name != 'merge_group'
+      - if: matrix.os == 'ubuntu-24.04'
         run: cargo fmt --all -- --check
-      - if: matrix.os == 'ubuntu-24.04' && github.event_name != 'merge_group'
+      - if: matrix.os == 'ubuntu-24.04'
         run: cargo clippy --locked --all-targets -- -D warnings
       - run: cargo test --locked --all-targets
       # All-targets includes golden, compatibility, build_golden and stage suites.

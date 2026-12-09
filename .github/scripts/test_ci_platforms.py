@@ -7,8 +7,7 @@ class MatrixPolicyTest(unittest.TestCase):
         self.assertEqual(FULL, choose("workflow_dispatch", ["README.md"]))
         self.assertEqual(FULL, choose("pull_request", []))
 
-    def test_queue_and_unknown_changes(self):
-        self.assertEqual(LINUX, choose("merge_group", ["src/install/fsops.rs"]))
+    def test_unknown_changes(self):
         for path in ["src/frontmatter.rs", "src/install/fsops.rs", ".github/workflows/ci.yml", "build.rs", "docs/example.rs"]:
             self.assertEqual(FULL, choose("pull_request", [path]))
 

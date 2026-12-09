@@ -3,7 +3,7 @@
 Only documentation and an explicitly reviewed small dependency family qualify
 for the Linux-only PR fast path. Code can introduce platform-specific behavior
 in any module, so arbitrary Rust edits are never classified by filename alone.
-The merge queue tests integrated Linux; release tests other native targets.
+Separate integration CI tests merged Linux; release tests all native targets.
 """
 import json
 import os
@@ -68,8 +68,6 @@ def lock_safe(before, after):
     return True
 
 def choose(event, paths, manifest=None, lock=None):
-    if event == "merge_group":
-        return LINUX
     if event != "pull_request" or not paths:
         return FULL
     remaining = set(p for p in paths if not doc_only(p))
@@ -85,9 +83,7 @@ def main():
     event = os.environ.get("EVENT", "")
     platforms = FULL
     try:
-        if event == "merge_group":
-            platforms = LINUX
-        elif event == "pull_request":
+        if event == "pull_request":
             base = os.environ["BASE_SHA"]
             # The checked-out revision is the tested synthetic PR merge, not a
             # mutable remote branch. --no-renames includes both sides of renames.
