@@ -1,0 +1,28 @@
+name: Integration CI
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: integration-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: Linux integration tests
+    runs-on: ${{ vars.CI_LINUX_RUNNER || 'ubuntu-24.04' }}
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: KyrboForge/actions/setup-rust@b41c55937d1dbd705059c5cce1e0cbb3143ccd7a # main
+        with:
+          cache-key: test-ubuntu-24.04
+      - run: cargo test --locked --all-targets
+      - run: cargo build --locked

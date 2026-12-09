@@ -1,9 +1,6 @@
 name: Release
 
 on:
-  pull_request:
-    branches: [main]
-    paths: ['.github/workflows/release.yml']
   push:
     tags: ['v*']
   workflow_dispatch:
@@ -57,6 +54,7 @@ jobs:
         with:
           binary: agenvil
           target: ${{ matrix.target }}
+          # Release must not depend on a non-blocking main integration run.
           test: 'true'
       - uses: KyrboForge/actions/package-rust-binary@b41c55937d1dbd705059c5cce1e0cbb3143ccd7a # main
         with:
