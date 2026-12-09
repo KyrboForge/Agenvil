@@ -1,0 +1,46 @@
+name: Rust cache and runner maintenance
+on:
+  workflow_dispatch:
+    inputs:
+      task:
+        description: Explicit maintenance task (no publishing)
+        type: choice
+        options: [warm-ci, warm-release, benchmark]
+        required: true
+      baseline-runner:
+        description: Provisioned baseline runner for benchmark
+        type: string
+        default: macos-15-intel
+      candidate-runner:
+        description: Provisioned candidate runner for benchmark
+        type: string
+        default: macos-15-intel
+      expected-host:
+        description: Required native Rust host for benchmark
+        type: string
+        default: x86_64-apple-darwin
+permissions:
+  contents: read
+jobs:
+  warm-ci:
+    if: inputs.task == 'warm-ci'
+    uses: KyrboForge/actions/.github/workflows/rust-cache-warm.yml@d655039dfeeb8329adefefe7138fbc9fb5a45554 # main
+    with:
+      platforms: '["ubuntu-24.04","ubuntu-24.04-arm","macos-15","macos-15-intel","windows-2025","windows-11-arm"]'
+      test-runner: nextest
+      compiler-cache: true
+  warm-release:
+    if: inputs.task == 'warm-release'
+    uses: KyrboForge/actions/.github/workflows/rust-release.yml@d655039dfeeb8329adefefe7138fbc9fb5a45554 # main
+    with:
+      binary: agenvil
+      asset-prefix: cache-warm-unused
+      warm-cache-only: true
+  benchmark:
+    if: inputs.task == 'benchmark'
+    uses: KyrboForge/actions/.github/workflows/rust-runner-benchmark.yml@d655039dfeeb8329adefefe7138fbc9fb5a45554 # main
+    with:
+      baseline-runner: ${{ inputs.baseline-runner }}
+      candidate-runner: ${{ inputs.candidate-runner }}
+      expected-host: ${{ inputs.expected-host }}
+      test-runner: nextest

@@ -29,22 +29,23 @@ jobs:
         with:
           fetch-depth: 0
           persist-credentials: false
-      - uses: KyrboForge/actions/rust-change-detection@0f59052b4081bf92d302ba630657258902a98e79 # main
+      - uses: KyrboForge/actions/rust-change-detection@d655039dfeeb8329adefefe7138fbc9fb5a45554 # main
         id: platforms
-      - uses: KyrboForge/actions/actionlint@0f59052b4081bf92d302ba630657258902a98e79 # main
+      - uses: KyrboForge/actions/actionlint@d655039dfeeb8329adefefe7138fbc9fb5a45554 # main
 
   platform-matrix:
     needs: workflows
-    uses: KyrboForge/actions/.github/workflows/rust-platform-matrix.yml@0f59052b4081bf92d302ba630657258902a98e79 # main
+    uses: KyrboForge/actions/.github/workflows/rust-platform-matrix.yml@d655039dfeeb8329adefefe7138fbc9fb5a45554 # main
     with:
       platforms: ${{ needs.workflows.outputs.platforms }}
 
   test:
     needs: platform-matrix
-    uses: KyrboForge/actions/.github/workflows/rust-ci.yml@0f59052b4081bf92d302ba630657258902a98e79 # main
+    uses: KyrboForge/actions/.github/workflows/rust-ci.yml@d655039dfeeb8329adefefe7138fbc9fb5a45554 # main
     with:
       platforms: ${{ needs.platform-matrix.outputs.platforms }}
-      runner-overrides: ${{ vars.CI_RUNNERS || '{}' }}
+      test-runner: nextest
+      compiler-cache: true
 
   audit:
     name: audit (dependencies)
@@ -74,7 +75,7 @@ jobs:
           v=$(sed -n 's/^rust-version = "\([0-9][0-9.]*\)"$/\1/p' Cargo.toml)
           test -n "$v"
           echo "version=$v" >> "$GITHUB_OUTPUT"
-      - uses: KyrboForge/actions/setup-rust@0f59052b4081bf92d302ba630657258902a98e79 # main
+      - uses: KyrboForge/actions/setup-rust@d655039dfeeb8329adefefe7138fbc9fb5a45554 # main
         with:
           toolchain: ${{ steps.msrv.outputs.version }}
           cache-key: msrv
@@ -89,6 +90,6 @@ jobs:
     timeout-minutes: 5
     permissions: {}
     steps:
-      - uses: KyrboForge/actions/ci-gate@0f59052b4081bf92d302ba630657258902a98e79 # main
+      - uses: KyrboForge/actions/ci-gate@d655039dfeeb8329adefefe7138fbc9fb5a45554 # main
         with:
           results: ${{ toJSON(needs) }}
