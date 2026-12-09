@@ -29,57 +29,22 @@ jobs:
         with:
           fetch-depth: 0
           persist-credentials: false
-      - name: Test matrix policy
-        run: python3 -m unittest discover -s .github/scripts -p 'test_ci_platforms.py'
-      - name: Select native platforms
+      - uses: KyrboForge/actions/rust-change-detection@0f59052b4081bf92d302ba630657258902a98e79 # main
         id: platforms
-        env:
-          EVENT: ${{ github.event_name }}
-          BASE_SHA: ${{ github.event.pull_request.base.sha }}
-        run: python3 .github/scripts/ci_platforms.py
-      - name: Run actionlint
-        shell: bash
-        run: |
-          set -euo pipefail
-          archive="$RUNNER_TEMP/actionlint.tar.gz"
-          curl --fail --silent --show-error --location \
-            'https://github.com/rhysd/actionlint/releases/download/v1.7.12/actionlint_1.7.12_linux_amd64.tar.gz' \
-            --output "$archive"
-          echo "8aca8db96f1b94770f1b0d72b6dddcb1ebb8123cb3712530b08cc387b349a3d8  $archive" | sha256sum --check
-          tar -xzf "$archive" -C "$RUNNER_TEMP" actionlint
-          "$RUNNER_TEMP/actionlint" -color
+      - uses: KyrboForge/actions/actionlint@0f59052b4081bf92d302ba630657258902a98e79 # main
 
   platform-matrix:
     needs: workflows
-    uses: KyrboForge/actions/.github/workflows/rust-platform-matrix.yml@b41c55937d1dbd705059c5cce1e0cbb3143ccd7a # main
+    uses: KyrboForge/actions/.github/workflows/rust-platform-matrix.yml@0f59052b4081bf92d302ba630657258902a98e79 # main
     with:
       platforms: ${{ needs.workflows.outputs.platforms }}
 
   test:
     needs: platform-matrix
-    name: test (${{ matrix.os }}, stable)
-    runs-on: ${{ fromJSON(vars.CI_RUNNERS || '{}')[matrix.os] || matrix.os }}
-    timeout-minutes: 20
-    strategy:
-      fail-fast: false
-      matrix:
-        os: ${{ fromJSON(needs.platform-matrix.outputs.platforms) }}
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      - uses: KyrboForge/actions/setup-rust@b41c55937d1dbd705059c5cce1e0cbb3143ccd7a # main
-        with:
-          components: ${{ matrix.os == 'ubuntu-24.04' && 'clippy,rustfmt' || '' }}
-          cache-key: test-${{ matrix.os }}
-      - if: matrix.os == 'ubuntu-24.04'
-        run: cargo fmt --all -- --check
-      - if: matrix.os == 'ubuntu-24.04'
-        run: cargo clippy --locked --all-targets -- -D warnings
-      - run: cargo test --locked --all-targets
-      # All-targets includes golden, compatibility, build_golden and stage suites.
-      # Cargo reports each integration test binary; do not execute them a second time.
-      - run: cargo build --locked
+    uses: KyrboForge/actions/.github/workflows/rust-ci.yml@0f59052b4081bf92d302ba630657258902a98e79 # main
+    with:
+      platforms: ${{ needs.platform-matrix.outputs.platforms }}
+      runner-overrides: ${{ vars.CI_RUNNERS || '{}' }}
 
   audit:
     name: audit (dependencies)
@@ -109,7 +74,7 @@ jobs:
           v=$(sed -n 's/^rust-version = "\([0-9][0-9.]*\)"$/\1/p' Cargo.toml)
           test -n "$v"
           echo "version=$v" >> "$GITHUB_OUTPUT"
-      - uses: KyrboForge/actions/setup-rust@b41c55937d1dbd705059c5cce1e0cbb3143ccd7a # main
+      - uses: KyrboForge/actions/setup-rust@0f59052b4081bf92d302ba630657258902a98e79 # main
         with:
           toolchain: ${{ steps.msrv.outputs.version }}
           cache-key: msrv
@@ -124,6 +89,6 @@ jobs:
     timeout-minutes: 5
     permissions: {}
     steps:
-      - uses: KyrboForge/actions/ci-gate@b41c55937d1dbd705059c5cce1e0cbb3143ccd7a # main
+      - uses: KyrboForge/actions/ci-gate@0f59052b4081bf92d302ba630657258902a98e79 # main
         with:
           results: ${{ toJSON(needs) }}
