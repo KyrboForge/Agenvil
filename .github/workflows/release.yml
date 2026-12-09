@@ -33,41 +33,15 @@ jobs:
           tool: cargo-audit@0.22.2
       - run: cargo audit --deny warnings
 
-  release-matrix:
-    uses: KyrboForge/actions/.github/workflows/rust-release-matrix.yml@0f59052b4081bf92d302ba630657258902a98e79 # main
-
   build:
-    needs: [verify, release-matrix]
-    runs-on: ${{ fromJSON(vars.RELEASE_RUNNERS || '{}')[matrix.target] || matrix.runner }}
-    timeout-minutes: 30
-    strategy:
-      fail-fast: false
-      matrix: ${{ fromJSON(needs.release-matrix.outputs.matrix) }}
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      - uses: KyrboForge/actions/setup-rust@0f59052b4081bf92d302ba630657258902a98e79 # main
-        with:
-          cache: 'false'
-      - uses: KyrboForge/actions/build-rust-binary@0f59052b4081bf92d302ba630657258902a98e79 # main
-        with:
-          binary: agenvil
-          target: ${{ matrix.target }}
-          # Release must not depend on a non-blocking main integration run.
-          test: 'true'
-      - uses: KyrboForge/actions/package-rust-binary@0f59052b4081bf92d302ba630657258902a98e79 # main
-        with:
-          binary: agenvil
-          target: ${{ matrix.target }}
-          asset: agenvil-${{ matrix.target }}
-          smoke-version: 'false'
-          checksum: 'false'
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
-        with:
-          name: agenvil-${{ matrix.target }}
-          path: dist/*
-          if-no-files-found: error
+    needs: verify
+    uses: KyrboForge/actions/.github/workflows/rust-release.yml@0f59052b4081bf92d302ba630657258902a98e79 # main
+    with:
+      binary: agenvil
+      asset-prefix: agenvil
+      runner-overrides: ${{ vars.RELEASE_RUNNERS || '{}' }}
+      smoke-version: true
+      checksum: false
 
   publish:
     needs: build
