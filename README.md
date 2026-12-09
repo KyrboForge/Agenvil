@@ -1,5 +1,12 @@
 # Agenvil
 
+[![Quality Gate](https://sonarcloud.io/api/project_badges/measure?project=KyrboForge_Agenvil&metric=alert_status)](https://sonarcloud.io/dashboard?id=KyrboForge_Agenvil)
+[![Coverage](https://sonarcloud.io/api/project_badges/measure?project=KyrboForge_Agenvil&metric=coverage)](https://sonarcloud.io/dashboard?id=KyrboForge_Agenvil)
+[![Maintainability](https://sonarcloud.io/api/project_badges/measure?project=KyrboForge_Agenvil&metric=sqale_rating)](https://sonarcloud.io/dashboard?id=KyrboForge_Agenvil)
+[![Reliability](https://sonarcloud.io/api/project_badges/measure?project=KyrboForge_Agenvil&metric=reliability_rating)](https://sonarcloud.io/dashboard?id=KyrboForge_Agenvil)
+[![Security](https://sonarcloud.io/api/project_badges/measure?project=KyrboForge_Agenvil&metric=security_rating)](https://sonarcloud.io/dashboard?id=KyrboForge_Agenvil)
+[![Duplicated Lines](https://sonarcloud.io/api/project_badges/measure?project=KyrboForge_Agenvil&metric=duplicated_lines_density)](https://sonarcloud.io/dashboard?id=KyrboForge_Agenvil)
+
 `agenvil` validates and builds AI agent, skill and rule source trees. One Rust binary, one crate.
 
 > **Status: v0.1, in progress.** Configuration loading, exit codes, `inventory`, `check`, `rules`,
