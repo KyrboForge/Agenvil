@@ -1,0 +1,17 @@
+name: Code quality
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: sonar-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  quality:
+    uses: KyrboForge/actions/.github/workflows/sonar-rust.yml@cd80740db7856b6e4906e140b5dd0086411008bf # main
+    secrets:
+      sonar-token: ${{ secrets.SONAR_TOKEN }}
