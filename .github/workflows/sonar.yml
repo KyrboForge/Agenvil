@@ -12,6 +12,7 @@ concurrency:
   cancel-in-progress: true
 jobs:
   quality:
-    uses: KyrboForge/actions/.github/workflows/sonar-rust.yml@cd80740db7856b6e4906e140b5dd0086411008bf # main
-    secrets:
-      sonar-token: ${{ secrets.SONAR_TOKEN }}
+    permissions:
+      contents: read
+      id-token: write
+    uses: KyrboForge/actions/.github/workflows/sonar-rust-oidc.yml@adf4fcd5942192e5ab6bf13a11e26f60747159c5 # main
