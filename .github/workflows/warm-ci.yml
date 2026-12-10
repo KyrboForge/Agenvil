@@ -1,0 +1,29 @@
+name: Warm native CI caches
+on:
+  push:
+    branches: [main]
+    paths:
+      - '**/Cargo.toml'
+      - '**/Cargo.lock'
+      - 'rust-toolchain'
+      - 'rust-toolchain.toml'
+      - '.cargo/**'
+      - '.github/workflows/ci.yml'
+      - '.github/workflows/integration.yml'
+      - '.github/workflows/rust-maintenance.yml'
+      - '.github/workflows/warm-ci.yml'
+  schedule:
+    - cron: '37 3 * * 1,4'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: warm-ci-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  warm:
+    uses: KyrboForge/actions/.github/workflows/rust-cache-warm.yml@0536ce33d542e411385ce335a2609bd77a6e1998 # main
+    with:
+      platforms: '["ubuntu-24.04","ubuntu-24.04-arm","macos-15","macos-15-intel","windows-2025","windows-11-arm"]'
+      test-runner: nextest
+      compiler-cache: true
