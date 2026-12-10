@@ -24,21 +24,21 @@ permissions:
 jobs:
   warm-ci:
     if: inputs.task == 'warm-ci'
-    uses: KyrboForge/actions/.github/workflows/rust-cache-warm.yml@3a04fcab4118005a5c0f72c188f99d2cbef7b609 # main
+    uses: KyrboForge/actions/.github/workflows/rust-cache-warm.yml@0536ce33d542e411385ce335a2609bd77a6e1998 # main
     with:
       platforms: '["ubuntu-24.04","ubuntu-24.04-arm","macos-15","macos-15-intel","windows-2025","windows-11-arm"]'
       test-runner: nextest
       compiler-cache: true
   warm-release:
     if: inputs.task == 'warm-release'
-    uses: KyrboForge/actions/.github/workflows/rust-release.yml@3a04fcab4118005a5c0f72c188f99d2cbef7b609 # main
+    uses: KyrboForge/actions/.github/workflows/rust-release.yml@0536ce33d542e411385ce335a2609bd77a6e1998 # main
     with:
       binary: agenvil
       asset-prefix: cache-warm-unused
       warm-cache-only: true
   benchmark:
     if: inputs.task == 'benchmark'
-    uses: KyrboForge/actions/.github/workflows/rust-runner-benchmark.yml@3a04fcab4118005a5c0f72c188f99d2cbef7b609 # main
+    uses: KyrboForge/actions/.github/workflows/rust-runner-benchmark.yml@0536ce33d542e411385ce335a2609bd77a6e1998 # main
     with:
       baseline-runner: ${{ inputs.baseline-runner }}
       candidate-runner: ${{ inputs.candidate-runner }}
