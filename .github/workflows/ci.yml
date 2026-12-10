@@ -29,19 +29,19 @@ jobs:
         with:
           fetch-depth: 0
           persist-credentials: false
-      - uses: KyrboForge/actions/rust-change-detection@0536ce33d542e411385ce335a2609bd77a6e1998 # main
+      - uses: KyrboForge/actions/rust-change-detection@d504e6de53dc60f6079b03e63c2e7642960a3160 # main
         id: platforms
-      - uses: KyrboForge/actions/actionlint@0536ce33d542e411385ce335a2609bd77a6e1998 # main
+      - uses: KyrboForge/actions/actionlint@d504e6de53dc60f6079b03e63c2e7642960a3160 # main
 
   platform-matrix:
     needs: workflows
-    uses: KyrboForge/actions/.github/workflows/rust-platform-matrix.yml@0536ce33d542e411385ce335a2609bd77a6e1998 # main
+    uses: KyrboForge/actions/.github/workflows/rust-platform-matrix.yml@d504e6de53dc60f6079b03e63c2e7642960a3160 # main
     with:
       platforms: ${{ needs.workflows.outputs.platforms }}
 
   test:
     needs: platform-matrix
-    uses: KyrboForge/actions/.github/workflows/rust-ci.yml@0536ce33d542e411385ce335a2609bd77a6e1998 # main
+    uses: KyrboForge/actions/.github/workflows/rust-ci.yml@d504e6de53dc60f6079b03e63c2e7642960a3160 # main
     with:
       platforms: ${{ needs.platform-matrix.outputs.platforms }}
       test-runner: nextest
@@ -75,7 +75,7 @@ jobs:
           v=$(sed -n 's/^rust-version = "\([0-9][0-9.]*\)"$/\1/p' Cargo.toml)
           test -n "$v"
           echo "version=$v" >> "$GITHUB_OUTPUT"
-      - uses: KyrboForge/actions/setup-rust@0536ce33d542e411385ce335a2609bd77a6e1998 # main
+      - uses: KyrboForge/actions/setup-rust@d504e6de53dc60f6079b03e63c2e7642960a3160 # main
         with:
           toolchain: ${{ steps.msrv.outputs.version }}
           cache-key: msrv
@@ -90,6 +90,6 @@ jobs:
     timeout-minutes: 5
     permissions: {}
     steps:
-      - uses: KyrboForge/actions/ci-gate@0536ce33d542e411385ce335a2609bd77a6e1998 # main
+      - uses: KyrboForge/actions/ci-gate@d504e6de53dc60f6079b03e63c2e7642960a3160 # main
         with:
           results: ${{ toJSON(needs) }}
