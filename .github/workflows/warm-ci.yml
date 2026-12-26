@@ -22,7 +22,7 @@ concurrency:
   cancel-in-progress: true
 jobs:
   warm:
-    uses: KyrboForge/actions/.github/workflows/rust-cache-warm.yml@ce50a503e894d4e07a1c15c8d88e7bd095448fa8 # main
+    uses: KyrboForge/actions/.github/workflows/rust-cache-warm.yml@c35ca7fe49b0b2bdc4544bc8b14593e1f3c52035 # main
     with:
       platforms: '["ubuntu-24.04","ubuntu-24.04-arm","macos-15","macos-15-intel","windows-2025","windows-11-arm"]'
       test-runner: nextest
