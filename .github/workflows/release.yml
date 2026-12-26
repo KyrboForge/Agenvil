@@ -28,7 +28,7 @@ jobs:
         uses: KyrboForge/actions/validate-rust-release@ce50a503e894d4e07a1c15c8d88e7bd095448fa8 # main
         with:
           package: agenvil
-      - uses: taiki-e/install-action@22bcfa50df7492e061fabef284e558f934ac863e # v2.91.9
+      - uses: taiki-e/install-action@fa9a24974447b01f323a039fb99616ba813a2037 # v2.91.10
         with:
           tool: cargo-audit@0.23.0
       - run: cargo audit --deny warnings
