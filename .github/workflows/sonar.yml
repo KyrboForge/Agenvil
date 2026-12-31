@@ -15,4 +15,4 @@ jobs:
     permissions:
       contents: read
       id-token: write
-    uses: KyrboForge/actions/.github/workflows/sonar-rust-oidc.yml@07654a69077f83349449f62d8ce0a6b4068267f1 # main
+    uses: KyrboForge/actions/.github/workflows/sonar-rust-oidc.yml@9917c245f7d80332418a578f9ea47868f5a17cfb # main
