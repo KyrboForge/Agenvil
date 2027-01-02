@@ -21,11 +21,11 @@ jobs:
         with:
           fetch-depth: 0
           persist-credentials: false
-      - uses: KyrboForge/actions/setup-rust@a5d170a044f2a8f3134184140d6ef84e1f5361fd # main
+      - uses: KyrboForge/actions/setup-rust@de6ed07dd4bdd7229ea2f5a289e7365f2f9cf541 # main
         with:
           cache: 'false'
       - if: github.ref_type == 'tag'
-        uses: KyrboForge/actions/validate-rust-release@a5d170a044f2a8f3134184140d6ef84e1f5361fd # main
+        uses: KyrboForge/actions/validate-rust-release@de6ed07dd4bdd7229ea2f5a289e7365f2f9cf541 # main
         with:
           package: agenvil
       - uses: taiki-e/install-action@81b89d44df846439960c6ad4e5581e1a72ab5ba7 # v2.91.16
@@ -35,7 +35,7 @@ jobs:
 
   build:
     needs: verify
-    uses: KyrboForge/actions/.github/workflows/rust-release.yml@a5d170a044f2a8f3134184140d6ef84e1f5361fd # main
+    uses: KyrboForge/actions/.github/workflows/rust-release.yml@de6ed07dd4bdd7229ea2f5a289e7365f2f9cf541 # main
     with:
       binary: agenvil
       asset-prefix: agenvil
@@ -79,7 +79,7 @@ jobs:
     name: Open Homebrew formula PR
     needs: publish
     if: github.event_name == 'push' && github.ref_type == 'tag' && !contains(github.ref_name, '+')
-    uses: KyrboForge/actions/.github/workflows/update-homebrew-tap.yml@a5d170a044f2a8f3134184140d6ef84e1f5361fd # main
+    uses: KyrboForge/actions/.github/workflows/update-homebrew-tap.yml@de6ed07dd4bdd7229ea2f5a289e7365f2f9cf541 # main
     with:
       description: Validate and build AI agent, skill and rule source trees
       allow-prerelease: true
